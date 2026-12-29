@@ -1,5 +1,38 @@
 # IronLog changelog
 
+## 1.2.0 (29 December 2026): accuracy fixes and mobile polish
+
+### New features
+- Long-press a template to start, edit, duplicate or delete it; long-press an exercise in the Library to open or delete it.
+- Template cards expand to show what you last lifted.
+- Swipe a set left to remove it (the Remove set button is still there).
+
+### Improvements
+- The small rest timer sits under the top bar, so it no longer covers exercise buttons.
+- Confirmation and warning pop-ups now match the app.
+- Changing kg/lb no longer relabels logged weights: exercises with history keep their unit.
+
+### Bug fixes
+- Streak counts consecutive calendar weeks (Monday start) and handles clock changes.
+- Correct unit labels in the Library, graphs and focus mode.
+- Notes belong to the workout and are saved with it; old stuck notes clear after the next finished workout.
+- Identical record sets count as one PR, and the PR set is now highlighted in the summary.
+- Focus mode no longer skips a set with no weight or reps.
+- "Update template?" only appears when the exercises or their order change.
+
+### Technical changes
+- Dialog, long-press, swipe and expand components added to `motion.jsx`. No new dependencies.
+- Finished workouts can now include a `note` per exercise. Existing data is unchanged.
+
+### Modified files
+- `App.jsx`, `motion.jsx`, `package.json`, `CHANGELOG.md` (updated)
+
+### Outstanding issues
+- Not yet tested on a real iPhone, including long-press and swipe.
+- Weights are not converted between kg and lb. If the unit was switched in an earlier version, check each exercise's unit.
+- Saved notes can't be viewed until workout history is added.
+- The rest timer is still hidden while a workout is minimised.
+
 ## 1.1.0 (29 December 2026): mobile experience, stage 1
 
 ### Improvements
