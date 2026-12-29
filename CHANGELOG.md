@@ -1,5 +1,13 @@
 # IronLog changelog
 
+## 1.2.2 (29 December 2026): shorter template cards
+
+### Improvements
+- Exercise lists on template cards are limited to two lines. Expand a card to see them all.
+
+### Modified files
+- `App.jsx`, `package.json`, `CHANGELOG.md`
+
 ## 1.2.1 (29 December 2026): notes for next time
 
 ### Improvements
