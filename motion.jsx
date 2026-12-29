@@ -310,6 +310,10 @@ export function Expand({ open, children }) {
 
 export const MOTION_CSS = `
 .app-shell { height: 100vh; height: 100dvh; }
+/* Home Screen app: iOS reports dvh one status bar short, leaving a dead strip. vh fills the screen. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body, .app-shell { height: 100vh; }
+}
 .app-content { overscroll-behavior: contain; scroll-padding-block: 80px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 
 /* Touch feedback */
