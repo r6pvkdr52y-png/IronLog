@@ -183,6 +183,131 @@ export function useKeyboard() {
   }, []);
 }
 
+// ---------- Dialogs and contextual menus ----------
+// ask() shows an action sheet and resolves with the chosen value (null if cancelled).
+let showDialog = null;
+
+export function ask({ title, message, actions, cancel = "Cancel" }) {
+  return new Promise((resolve) => {
+    if (showDialog) showDialog({ title, message, actions, cancel, resolve });
+    else resolve(null);
+  });
+}
+export const confirmAction = (title, message, label, danger = false) =>
+  ask({ title, message, actions: [{ label, value: true, danger }] });
+export const notify = (title, message) => ask({ title, message, actions: [], cancel: "OK" });
+
+export function DialogHost() {
+  const [dialog, setDialog] = useState(null);
+  useEffect(() => {
+    showDialog = setDialog;
+    return () => { if (showDialog === setDialog) showDialog = null; };
+  }, []);
+  if (!dialog) return null;
+  const done = (value) => { setDialog(null); dialog.resolve(value); };
+  return (
+    <div className="dialog-root">
+      <div className="sheet-backdrop" onClick={() => done(null)} />
+      <div className="dialog-card" role="alertdialog" aria-modal="true" aria-label={dialog.title}>
+        <div className="dialog-group">
+          <div className="dialog-head">
+            <div className="dialog-title">{dialog.title}</div>
+            {dialog.message && <div className="dialog-message">{dialog.message}</div>}
+          </div>
+          {dialog.actions.map((a) => (
+            <button key={a.label} className={`dialog-btn ${a.danger ? "dialog-danger" : ""}`} onClick={() => done(a.value)}>
+              {a.label}
+            </button>
+          ))}
+        </div>
+        <button className="dialog-btn dialog-cancel" onClick={() => done(null)}>{dialog.cancel}</button>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Long press ----------
+// Returns handlers to spread onto an element. The tap that ends a long press is swallowed.
+export function useLongPress() {
+  const state = useRef({ timer: null, fired: false, x: 0, y: 0 });
+  const stop = () => clearTimeout(state.current.timer);
+  useEffect(() => stop, []);
+  return (onLongPress) => ({
+    onPointerDown: (e) => {
+      stop();
+      const s = state.current;
+      s.fired = false; s.x = e.clientX; s.y = e.clientY;
+      s.timer = setTimeout(() => { s.fired = true; onLongPress(); }, 450);
+    },
+    onPointerMove: (e) => {
+      const s = state.current;
+      if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) stop();
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onPointerLeave: stop,
+    onContextMenu: (e) => { e.preventDefault(); stop(); if (!state.current.fired) onLongPress(); },
+    onClickCapture: (e) => {
+      if (state.current.fired) { e.stopPropagation(); e.preventDefault(); state.current.fired = false; }
+    },
+  });
+}
+
+// ---------- Swipe to reveal an action ----------
+export function SwipeRow({ children, onAction, label = "Delete", disabled = false }) {
+  const WIDTH = 84;
+  const [x, setX] = useState(0);
+  const drag = useRef(null);
+  const swiped = useRef(false);
+  const onPointerDown = (e) => {
+    swiped.current = false;
+    if (!disabled) drag.current = { x: e.clientX, y: e.clientY, start: x, live: false };
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.live) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      d.live = true;
+      swiped.current = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
+    setX(Math.min(0, Math.max(-WIDTH - 20, d.start + dx)));
+  };
+  const onPointerEnd = () => {
+    if (drag.current?.live) setX((v) => (v < -WIDTH / 2 ? -WIDTH : 0));
+    drag.current = null;
+  };
+  return (
+    <div className="swipe-row">
+      {x < 0 && (
+        <button className="swipe-action" style={{ width: WIDTH }} onClick={() => { setX(0); onAction(); }}>{label}</button>
+      )}
+      <div
+        className="swipe-content"
+        style={{ translate: `${x}px 0`, transition: drag.current?.live ? "none" : `translate 0.4s ${SPRING}` }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onClickCapture={(e) => { if (swiped.current) { e.stopPropagation(); e.preventDefault(); swiped.current = false; } }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Expandable section ----------
+export function Expand({ open, children }) {
+  return (
+    <div className={`expand ${open ? "expand-open" : ""}`} aria-hidden={!open}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
 export const MOTION_CSS = `
 .app-shell { height: 100vh; height: 100dvh; }
 .app-content { overscroll-behavior: contain; scroll-padding-block: 80px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
@@ -231,6 +356,29 @@ export const MOTION_CSS = `
 .template-card:nth-child(3), .record-card:nth-child(3) { animation-delay: 80ms; }
 .template-card:nth-child(n+4), .record-card:nth-child(n+4) { animation-delay: 120ms; }
 
+/* Dialogs */
+.dialog-root { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
+.dialog-card { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; animation: from-bottom 0.45s ${SPRING} backwards; }
+.dialog-group, .dialog-cancel { background: #262626; border-radius: 18px; overflow: hidden; }
+.dialog-head { padding: 16px; text-align: center; }
+.dialog-title { font-weight: 700; font-size: 15px; }
+.dialog-message { color: var(--text-dim); font-size: 13px; line-height: 1.45; margin-top: 6px; }
+.app-shell .dialog-btn { width: 100%; min-height: 54px; background: none; border: none; color: var(--accent); font-size: 17px; font-weight: 600; cursor: pointer; }
+.app-shell .dialog-group .dialog-btn { border-top: 1px solid #3A3A3A; }
+.app-shell .dialog-btn.dialog-danger { color: #FF6B6B; }
+.app-shell .dialog-btn.dialog-cancel { background: #262626; color: var(--text); }
+
+/* Long press, swipe and expand */
+.template-card, .exercise-row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.swipe-row { position: relative; overflow: hidden; flex-shrink: 0; }
+.swipe-content { position: relative; touch-action: pan-y; }
+.app-shell .swipe-action { position: absolute; top: 2px; bottom: 2px; right: 0; border: none; border-radius: 10px; background: #C0392B; color: #fff; font-weight: 700; cursor: pointer; }
+.expand { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s ${SPRING}, visibility 0.4s; }
+.expand > div { overflow: hidden; min-height: 0; }
+.expand-open { grid-template-rows: 1fr; visibility: visible; }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-4px); } }
+
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes from-right { from { opacity: 0; transform: translateX(28px); } }
@@ -242,6 +390,6 @@ export const MOTION_CSS = `
 @keyframes pop { from { transform: scale(0.6); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell *, .app-shell *::before, .app-shell *::after, .sheet-root * { animation: none !important; transition: none !important; }
+  .app-shell *, .app-shell *::before, .app-shell *::after, .sheet-root *, .dialog-root * { animation: none !important; transition: none !important; }
 }
 `;
