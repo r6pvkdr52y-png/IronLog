@@ -1,5 +1,22 @@
 # IronLog changelog
 
+## 1.2.1 (29 December 2026): notes for next time
+
+### Improvements
+- A note added during a workout now appears the next time you do that exercise, then clears once you've done it. Choose "Always" to keep it.
+- A next-time note stays if you skip the exercise.
+- Notes also show in focus mode.
+
+### Bug fixes
+- Fill the empty strip at the bottom of the screen in the iPhone Home Screen app (to be confirmed on a phone).
+
+### Modified files
+- `App.jsx`, `motion.jsx`, `package.json`, `CHANGELOG.md`
+
+### Outstanding issues
+- Not yet tested on a real iPhone.
+- Next-time notes written and finished while on 1.2.0 are saved in that workout but won't reappear.
+
 ## 1.2.0 (29 December 2026): accuracy fixes and mobile polish
 
 ### New features
