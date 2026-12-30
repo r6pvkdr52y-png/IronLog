@@ -366,11 +366,20 @@ export const MOTION_CSS = `
 .dialog-group, .dialog-cancel { background: #262626; border-radius: 18px; overflow: hidden; }
 .dialog-head { padding: 16px; text-align: center; }
 .dialog-title { font-weight: 700; font-size: 15px; }
-.dialog-message { color: var(--text-dim); font-size: 13px; line-height: 1.45; margin-top: 6px; }
+.dialog-message { color: var(--text-dim); font-size: 13px; line-height: 1.45; margin-top: 6px; white-space: pre-line; }
 .app-shell .dialog-btn { width: 100%; min-height: 54px; background: none; border: none; color: var(--accent); font-size: 17px; font-weight: 600; cursor: pointer; }
 .app-shell .dialog-group .dialog-btn { border-top: 1px solid #3A3A3A; }
 .app-shell .dialog-btn.dialog-danger { color: #FF6B6B; }
 .app-shell .dialog-btn.dialog-cancel { background: #262626; color: var(--text); }
+/* Pop-ups take a tint of the theme colour */
+@supports (background: color-mix(in srgb, red 10%, black)) {
+  .dialog-group, .dialog-cancel, .app-shell .dialog-btn.dialog-cancel { background: color-mix(in srgb, var(--accent) 12%, #222222); }
+  .dialog-group, .dialog-cancel { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .app-shell .dialog-btn.dialog-cancel { border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  .app-shell .dialog-group .dialog-btn { border-top-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .sheet-root .modal-sheet, .sheet-root .sheet-grab { background: color-mix(in srgb, var(--accent) 7%, var(--bg-elevated)); }
+  .sheet-root .modal-sheet { border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+}
 
 /* Long press, swipe and expand */
 .template-card, .exercise-row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
