@@ -1,5 +1,25 @@
 # IronLog changelog
 
+## 1.2.5 (30 December 2026): update announcements and themed pop-ups
+
+### New features
+- Announcements: add a message to `notice.json` in the repository and the app shows it as a pop-up, with an Export backup button. Each announcement shows once per device, never over an open workout, and can have an end date.
+
+### Improvements
+- Pop-ups and bottom sheets are tinted with the current theme colour.
+
+### Technical changes
+- New file `notice.json`, copied into the build by `vite.config.js`.
+
+### Modified files
+- Created: `notice.json`
+- Updated: `App.jsx`, `motion.jsx`, `vite.config.js`, `package.json`, `CHANGELOG.md`
+
+### Outstanding issues
+- Announcements only reach people who open the app online with 1.2.5 or later.
+- A typing mistake in `notice.json` means no pop-up appears.
+- Not yet checked on a real iPhone.
+
 ## 1.2.4 (30 December 2026): adjust the running timer
 
 ### Improvements
