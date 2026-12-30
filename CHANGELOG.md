@@ -1,5 +1,13 @@
 # IronLog changelog
 
+## 1.2.3 (29 December 2026): buttons on launch
+
+### Bug fixes
+- Stop buttons showing as pale boxes while the app opens (to be confirmed on a phone).
+
+### Modified files
+- `motion.jsx`, `package.json`, `CHANGELOG.md`
+
 ## 1.2.2 (29 December 2026): shorter template cards
 
 ### Improvements
