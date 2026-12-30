@@ -1,5 +1,14 @@
 # IronLog changelog
 
+## 1.2.4 (30 December 2026): adjust the running timer
+
+### Improvements
+- The timer menu shows the running countdown with -30s, -10s, +10s and +30s.
+- Presets are labelled as replacing the current timer.
+
+### Modified files
+- `App.jsx`, `package.json`, `CHANGELOG.md`
+
 ## 1.2.3 (29 December 2026): buttons on launch
 
 ### Bug fixes
