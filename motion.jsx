@@ -319,7 +319,7 @@ export const MOTION_CSS = `
 /* Touch feedback */
 .app-shell button, .template-card-main, .exercise-row, .graph-card, .record-card { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .app-shell button { -webkit-user-select: none; user-select: none; }
-.app-shell button:not(:disabled), .template-card, .exercise-row, .graph-card, .record-card { transition: scale 0.35s ${SPRING_BOUNCY}, filter 0.2s, color 0.2s, background-color 0.2s; }
+.app-shell button:not(:disabled), .template-card, .exercise-row, .graph-card, .record-card { transition: scale 0.35s ${SPRING_BOUNCY}, filter 0.2s; }
 .app-shell button:not(:disabled):active { scale: 0.95; filter: brightness(1.15); transition-duration: 0.06s; }
 .template-card:has(.template-card-main:active), .exercise-row:active, .graph-card:active, .record-card:active { scale: 0.98; filter: brightness(1.15); transition-duration: 0.06s; }
 
